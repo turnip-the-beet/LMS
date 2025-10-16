@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Xilio Training Academy Tracker</title>
+    <style>
+        body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    margin: 0;
+    padding: 0;
+    /* Use a light gray background */
+    background-color: #f4f7f9; 
+    color: #333;
+}
+header {
+    /* Primary brand color: Deep Navy/Dark Blue */
+    background-color: #123456; 
+    color: white;
+    padding: 20px 0;
+    text-align: center;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+header h1 {
+    margin: 0;
+    font-size: 2.5em;
+    letter-spacing: 2px;
+}
+header p {
+    margin-top: 5px;
+    font-size: 1.1em;
+}
+#progress-container {
+    display: flex;
+    justify-content: center;
+    padding: 20px 0;
+}
+.progress-card {
+    background: white;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    width: 90%;
+    max-width: 800px;
+}
+.progress-card h2 {
+    /* Secondary brand color: Vibrant Blue/Cyan */
+    color: #00bcd4; 
+    margin-top: 0;
+    border-bottom: 2px solid #eee;
+    padding-bottom: 10px;
+}
+#progress-bar-shell {
+    background-color: #e0e0e0;
+    border-radius: 12px;
+    height: 25px;
+    margin: 10px 0;
+    overflow: hidden;
+}
+#progress-bar-fill {
+    height: 100%;
+    width: 0%;
+    /* Progress Color: Bright Brand Accent */
+    background-color: #00bcd4; 
+    border-radius: 12px;
+    transition: width 0.5s ease-in-out;
+    text-align: center;
+    line-height: 25px;
+    color: white;
+    font-weight: bold;
+}
+.progress-label {
+    text-align: center;
+    font-size: 0.9em;
+    color: #555;
+}
+#filter-controls {
+    text-align: center;
+    padding: 20px 0;
+    border-bottom: 1px solid #ddd;
+    background-color: #fcfcfc;
+}
+#filter-controls select {
+    padding: 10px 15px;
+    margin: 0 10px;
+    border-radius: 5px;
+    border: 1px solid #ccc;
+    font-size: 1em;
+}
+main {
+    padding: 20px;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+#course-table {
+    width: 100%;
+    border-collapse: collapse;
+    background-color: white;
+    box-shadow: 0 0 15px rgba(0, 0, 0, 0.05);
+}
+#course-table th, #course-table td {
+    border: 1px solid #e0e0e0;
+    padding: 12px 15px;
+    text-align: left;
+}
+#course-table th {
+    /* Header background uses Primary Brand Color */
+    background-color: #123456; 
+    color: white;
+    font-weight: 600;
+    text-transform: uppercase;
+    font-size: 0.9em;
+}
+#course-table tbody tr:nth-child(even) {
+    background-color: #f9f9f9;
+}
+#course-table tbody tr:hover {
+    /* Subtle highlight using a light brand tint */
+    background-color: #e9f5ff; 
+}
+.status-indicator {
+    padding: 5px 10px;
+    border-radius: 15px;
+    font-size: 0.8em;
+    font-weight: bold;
+    text-align: center;
+    cursor: pointer;
+    transition: background-color 0.3s;
+}
+/* Status Colors updated to brand accents: */
+.status-not-started { background-color: #f0ad4e; color: white; } /* Amber for attention */
+.status-in-progress { background-color: #00bcd4; color: white; } /* Vibrant Brand Blue */
+.status-completed { background-color: #28a745; color: white; } /* Standard Green for success */
+
+.action-button {
+    /* Button uses Primary Brand Color */
+    background-color: #123456; 
+    color: white;
+    border: none;
+    padding: 8px 12px;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background-color 0.3s;
+}
+.action-button:hover {
+    /* Darker shade for hover */
+    background-color: #0d2844; 
+}
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Xilio Training Academy</h1>
+        <p>Achieve **Super Jedi Master Supreme** status by mastering your platforms.</p>
+    </header>
+
+    <div id="progress-container">
+        <div class="progress-card">
+            <h2>Current Status</h2>
+            <p>Rank: <strong id="user-rank-title">Ex-ternal USB</strong></p>
+            <p>XP Earned: <span id="xp-current">0</span> / <span id="xp-total">10900</span></p>
+            <div id="progress-bar-shell">
+                <div id="progress-bar-fill"></div>
+            </div>
+            <p class="progress-label">Next Rank Goal: <span id="xp-to-next">2051</span> XP</p>
+        </div>
+    </div>
+
+    <div id="filter-controls">
+        <h2>Curriculum Tracks</h2>
+        <select id="tier-filter" onchange="filterCourses()">
+            <option value="All">Filter by Tier (All)</option>
+            <option value="Tier 1">Tier 1: Core Essentials</option>
+            <option value="Tier 2">Tier 2: Workflow Fundamentals</option>
+            <option value="Tier 3">Tier 3: Advanced Efficiency</option>
+            <option value="Tier 4">Tier 4: Automation & AI</option>
+        </select>
+        <select id="tool-filter" onchange="filterCourses()">
+            <option value="All">Filter by Platform (All)</option>
+            </select>
+    </div>
+
+    <main>
+        <table id="course-table">
+            <thead>
+                <tr>
+                    <th style="width: 5%;">Status</th>
+                    <th style="width: 10%;">Tier</th>
+                    <th style="width: 15%;">Platform</th>
+                    <th style="width: 35%;">Module Title</th>
+                    <th style="width: 10%;">XP Value</th>
+                    <th style="width: 15%;">Format</th>
+                    <th style="width: 10%;">Actions</th>
+                </tr>
+            </thead>
+            <tbody id="course-list">
+                </tbody>
+        </table>
+    </main>
+    <script>
+        // Data model for the courses (A representative sample of the full curriculum)
+const courseData = [
+    // Tier 1 (100 XP)
+    { id: 'OUT101', tier: 'Tier 1', tool: 'Outlook', title: 'Email Management & Rules', duration: '30 min', xp: 100, format: 'Video/Quiz' },
+    { id: 'SLK101', tier: 'Tier 1', tool: 'Slack', title: 'DMs, Settings & Navigation', duration: '30 min', xp: 100, format: 'Video/Quiz' },
+    { id: 'BOX101', tier: 'Tier 1', tool: 'Box', title: 'File Uploading, Navigation & Drive', duration: '30 min', xp: 100, format: 'Video/Quiz' },
+    { id: 'GWS101', tier: 'Tier 1', tool: 'Google Workspace', title: 'Docs/Sheets/Slides Creation', duration: '30 min', xp: 100, format: 'Video/Quiz' },
+    { id: 'AIR101', tier: 'Tier 1', tool: 'Airtable', title: 'Navigation and Data Entry', duration: '30 min', xp: 100, format: 'Video/Quiz' },
+    { id: 'SEC101', tier: 'Tier 1', tool: 'Security', title: 'Okta Verify Setup & Basics', duration: '30 min', xp: 100, format: 'Video/Quiz' },
+    
+    // Tier 2 (150-200 XP)
+    { id: 'AIR201', tier: 'Tier 2', tool: 'Airtable', title: 'Linked Records: Building Relational Data', duration: '60 min', xp: 200, format: 'Instructor-Led L&L' },
+    { id: 'SLK203', tier: 'Tier 2', tool: 'Slack', title: 'Building Basic Workflows', duration: '60 min', xp: 200, format: 'Hands-On Workshop' },
+    { id: 'BOX204', tier: 'Tier 2', tool: 'Box', title: 'Amending Permissions & Collaboration', duration: '45 min', xp: 150, format: 'Video/Quiz' },
+    { id: 'ZOM201', tier: 'Tier 2', tool: 'Zoom', title: 'Host Controls: Polls and Breakouts', duration: '60 min', xp: 200, format: 'Hands-On Workshop' },
+    { id: 'GWS202', tier: 'Tier 2', tool: 'Google Workspace', title: 'Sheets: Project Tracking & Conditional Logic', duration: '45 min', xp: 150, format: 'L&L' },
+
+    // Tier 3 (200-300 XP)
+    { id: 'AIR301', tier: 'Tier 3', tool: 'Airtable', title: 'Interface Design for User Experience', duration: '90 min', xp: 300, format: 'Hands-On Workshop' },
+    { id: 'BOX303', tier: 'Tier 3', tool: 'Box', title: 'Process Automation with Box Relay', duration: '60 min', xp: 200, format: 'Hands-On Workshop' },
+    { id: 'SLK302', tier: 'Tier 3', tool: 'Slack', title: 'Cross-Platform Automation', duration: '60 min', xp: 200, format: 'Hands-On Workshop' },
+    { id: 'OUT301', tier: 'Tier 3', tool: 'Outlook', title: 'Advanced Calendar Sharing & Delegation', duration: '45 min', xp: 150, format: 'Video/Demo' },
+    { id: 'ZAP301', tier: 'Tier 3', tool: 'Zapier/Make', title: 'Filtering & Conditional Automation', duration: '60 min', xp: 200, format: 'Hands-On Workshop' },
+    
+    // Tier 4 (200-300 XP)
+    { id: 'ZAP401', tier: 'Tier 4', tool: 'Zapier/Make', title: 'Building Multi-Step Zaps', duration: '90 min', xp: 300, format: 'Hands-On Workshop' },
+    { id: 'AIR401', tier: 'Tier 4', tool: 'Airtable', title: 'Airtable Automations', duration: '60 min', xp: 200, format: 'Hands-On Workshop' },
+    { id: 'BOX403', tier: 'Tier 4', tool: 'Box', title: 'Box AI & File Analytics', duration: '45 min', xp: 150, format: 'Video/Quiz' },
+    { id: 'AI401', tier: 'Tier 4', tool: 'Gemini / Claude', title: 'Advanced AI Chaining & "Gems"', duration: '60 min', xp: 200, format: 'L&L' },
+    { id: 'GWS401', tier: 'Tier 4', tool: 'Google Workspace', title: 'Deep Research & Advanced Search', duration: '60 min', xp: 200, format: 'Instructor-Led L&L' }
+];
+
+// XP and Rank Thresholds (Silly 'X'-themed version)
+const rankThresholds = [
+    { threshold: 0, title: "Padawan" },
+    { threshold: 2051, title: "Jedi" }, // T1 Completion
+    { threshold: 5151, title: "Master Jedi" }, // T2 Completion
+    { threshold: 7901, title: "Super Jedi" }, // T3 Completion
+    { threshold: 10900, title: "Super Jedi Master Supreme" } // Master
+];
+
+// Total maximum XP (sum of all courses)
+const TOTAL_MAX_XP = 10900;
+
+// Storage for user progress (simulated)
+// Stores status: 'Not Started', 'In Progress', 'Completed'
+let courseProgress = JSON.parse(localStorage.getItem('xilioCourseProgress')) || {};
+
+// Function to calculate current XP and update progress bar
+function updateProgress() {
+    let currentXP = 0;
+    let completedCount = 0;
+
+    courseData.forEach(course => {
+        if (courseProgress[course.id] === 'Completed') {
+            currentXP += course.xp;
+            completedCount++;
+        }
+    });
+
+    // --- Rank Logic ---
+    let currentRank = rankThresholds[0];
+    let nextRankThreshold = TOTAL_MAX_XP;
+    let nextRankTitle = "Excellence.exe";
+
+    for (let i = 0; i < rankThresholds.length; i++) {
+        if (currentXP >= rankThresholds[i].threshold) {
+            currentRank = rankThresholds[i];
+        }
+        if (rankThresholds[i].threshold > currentXP) {
+            nextRankThreshold = rankThresholds[i].threshold;
+            nextRankTitle = rankThresholds[i].title;
+            break; 
+        }
+    }
+
+    const xpToNext = nextRankThreshold - currentXP;
+    const completionPercentage = (currentXP / TOTAL_MAX_XP) * 100;
+
+    // --- DOM Updates ---
+    document.getElementById('xp-current').textContent = currentXP;
+    document.getElementById('xp-total').textContent = TOTAL_MAX_XP;
+    document.getElementById('user-rank-title').textContent = currentRank.title;
+    document.getElementById('xp-to-next').textContent = xpToNext > 0 ? `${xpToNext} XP to ${nextRankTitle}` : 'MASTER RANK ACHIEVED!';
+
+    const progressBarFill = document.getElementById('progress-bar-fill');
+    progressBarFill.style.width = `${completionPercentage.toFixed(2)}%`;
+    progressBarFill.textContent = `${completedCount}/${courseData.length} Courses`;
+}
+
+// Function to handle status changes (Not Started -> In Progress -> Completed)
+function toggleStatus(courseId) {
+    const currentStatus = courseProgress[courseId] || 'Not Started';
+    let newStatus;
+
+    switch (currentStatus) {
+        case 'Not Started':
+            newStatus = 'In Progress';
+            break;
+        case 'In Progress':
+            newStatus = 'Completed';
+            break;
+        case 'Completed':
+            newStatus = 'Not Started'; // Cycle back for demonstration/testing
+            break;
+        default:
+            newStatus = 'Not Started';
+    }
+
+    courseProgress[courseId] = newStatus;
+    localStorage.setItem('xilioCourseProgress', JSON.stringify(courseProgress));
+    
+    updateProgress();
+    filterCourses(); // Re-render the list to show new status
+}
+
+// Function to render the course list based on filters
+function renderCourses(filteredData = courseData) {
+    const courseList = document.getElementById('course-list');
+    courseList.innerHTML = '';
+
+    filteredData.forEach(course => {
+        const status = courseProgress[course.id] || 'Not Started';
+        let statusClass = '';
+
+        if (status === 'In Progress') statusClass = 'status-in-progress';
+        else if (status === 'Completed') statusClass = 'status-completed';
+        else statusClass = 'status-not-started';
+
+        const row = courseList.insertRow();
+        row.dataset.tier = course.tier;
+        row.dataset.tool = course.tool;
+
+        row.innerHTML = `
+            <td>
+                <div class="status-indicator ${statusClass}" 
+                     onclick="toggleStatus('${course.id}')"
+                     title="Click to change status">${status}</div>
+            </td>
+            <td>${course.tier.replace('Tier ', 'T')}</td>
+            <td><strong>${course.tool}</strong></td>
+            <td>${course.title} (${course.duration})</td>
+            <td>+${course.xp} XP</td>
+            <td>${course.format}</td>
+            <td><button class="action-button" onclick="alert('Launching course ${course.id}!')">Launch</button></td>
+        `;
+    });
+}
+
+// Function to populate tool filter options dynamically
+function populateToolFilter() {
+    const toolFilter = document.getElementById('tool-filter');
+    const tools = new Set(courseData.map(c => c.tool).sort());
+
+    tools.forEach(tool => {
+        const option = document.createElement('option');
+        option.value = tool;
+        option.textContent = tool;
+        toolFilter.appendChild(option);
+    });
+}
+
+// Function to apply filters
+function filterCourses() {
+    const tierFilter = document.getElementById('tier-filter').value;
+    const toolFilter = document.getElementById('tool-filter').value;
+
+    const filteredData = courseData.filter(course => {
+        const tierMatch = tierFilter === 'All' || course.tier === tierFilter;
+        const toolMatch = toolFilter === 'All' || course.tool === toolFilter;
+        return tierMatch && toolMatch;
+    });
+
+    renderCourses(filteredData);
+}
+
+// Initial setup on page load
+document.addEventListener('DOMContentLoaded', () => {
+    updateProgress();
+    populateToolFilter();
+    filterCourses(); // Initial render
+});
+    </script>
+</body>
+</html>
